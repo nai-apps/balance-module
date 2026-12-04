@@ -1,0 +1,633 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAI_Equilibrium v1.0 — Модуль Равновесия и Динамики</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwRTBFMEUiIHN0cm9rZT0iIzAwQzg3NSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTIwIDE2djMyTTQ0IDE2djMyTTIwIDMyaDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMEM4NzUiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+">
+
+    <style>
+        body { background-color: #0E0E0E; color: #D5D5D5; font-family: 'Courier New', Courier, monospace; padding: 15px; max-width: 900px; margin: 0 auto; user-select: none; }
+        h1, h2 { color: #00C875; border-bottom: 1px solid #222; padding-bottom: 8px; margin-bottom: 5px; font-size: 18px; }
+        .subtitle { color: #666; font-size: 12px; margin-bottom: 18px; }
+        .layout-grid { display: flex; gap: 20px; flex-wrap: wrap; }
+        .instruments-column { display: flex; flex-direction: column; gap: 15px; align-items: center; }
+        .canvas-box { background-color: #141414; border: 2px solid #333; border-radius: 8px; padding: 8px; box-shadow: 0 6px 15px rgba(0,0,0,0.7); display: flex; flex-direction: column; align-items: center; }
+        .canvas-title { font-size: 11px; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        canvas { background-color: #111; border-radius: 4px; cursor: default; }
+        .control-panel { flex: 1; min-width: 300px; background-color: #141414; border: 2px solid #333; border-radius: 8px; padding: 15px; box-shadow: 0 6px 15px rgba(0,0,0,0.7); display: flex; flex-direction: column; justify-content: space-between; }
+        .stats-box { background-color: #1A1A1A; border-left: 4px solid #00C875; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+        .stat-line { margin: 6px 0; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+        .value { color: #FFF; font-weight: bold; }
+        .interpretation { font-size: 13px; color: #D5D5D5; line-height: 1.4; }
+        .btn-action { background-color: #1A1A1A; color: #eab308; border: 1px solid #eab308; padding: 8px 10px; cursor: pointer; font-family: inherit; font-weight: bold; border-radius: 4px; transition: all 0.2s; text-align: center; font-size: 12px; flex: 1; }
+        .btn-action:hover { background-color: #eab308; color: #0E0E0E; }
+        .btn-undo { background-color: #1A1A1A; color: #888; border: 1px solid #444; padding: 8px 10px; cursor: pointer; font-family: inherit; font-weight: bold; border-radius: 4px; transition: all 0.2s; text-align: center; font-size: 12px; }
+        .btn-undo:hover { border-color: #ef4444; color: #ef4444; }
+        .btn-reset { background-color: #222; color: #00C875; border: 1px solid #00C875; padding: 10px; cursor: pointer; font-family: inherit; font-weight: bold; border-radius: 4px; transition: all 0.2s; text-align: center; margin-top: 8px; font-size: 12px; }
+        .btn-reset:hover { background-color: #00C875; color: #FFF; }
+        .input-field { background: #111; border: 1px solid #444; color: #fff; font-family: inherit; padding: 4px 6px; width: 95px; text-align: right; border-radius: 4px; font-size: 13px; }
+        .input-price { border-color: #eab308; color: #eab308; font-weight: bold; }
+        .input-text { background: #111; border: 1px solid #444; color: #00C875; font-family: inherit; padding: 4px 6px; border-radius: 4px; font-size: 13px; font-weight: bold; }
+        .input-note { background: #111; border: 1px solid #333; color: #aaa; font-family: inherit; padding: 4px 6px; border-radius: 4px; font-size: 12px; width: 100%; box-sizing: border-box; margin-top: 6px; }
+        .backup-bar { display: flex; gap: 8px; margin: 10px auto 0; padding-top: 10px; border-top: 1px solid #222; width: 100%; max-width: 900px; }
+        .btn-backup-left { flex: 1; background: #141414; color: #00C875; border: 1px solid #262626; border-radius: 6px; padding: 8px 10px; font-size: 11px; font-family: inherit; cursor: pointer; }
+        .btn-backup-right { flex: 1; background: #141414; color: #38bdf8; border: 1px solid #262626; border-radius: 6px; padding: 8px 10px; font-size: 11px; font-family: inherit; cursor: pointer; }
+        @media (max-width: 600px) {
+            body { padding: 10px 10px 45vh 10px; }
+            .instruments-column, .canvas-box, .control-panel { width: 100%; min-width: 100%; box-sizing: border-box; }
+            canvas { max-width: 100%; height: auto; }
+        }
+    </style>
+</head>
+<body>
+    <h1>NAI: МОДУЛЬ РАВНОВЕСИЯ И ДИНАМИКИ v1.0</h1>
+    <div class="subtitle">Навигатор эволюции процесса от Точки Нуля: Фундамент, Центроид и Импульс.</div>
+
+    <div class="layout-grid">
+        <div class="instruments-column">
+            <div class="canvas-box" style="border-color: #00C875;">
+                <div class="canvas-title">1. Авиагоризонт (Импульс / Фундамент)</div>
+                <canvas id="gyroCanvas" width="260" height="260"></canvas>
+            </div>
+
+            <div class="canvas-box" style="border-color: #a855f7;">
+                <div class="canvas-title">2. Детальный Центроид (Триада сил)</div>
+                <canvas id="balanceCanvas" width="260" height="260"></canvas>
+            </div>
+
+            <div class="canvas-box" style="border-color: #22c55e;">
+                <div class="canvas-title">3. Траектория: Импульс / Центроид / Фундамент</div>
+                <canvas id="smaCanvas" width="260" height="120"></canvas>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div>
+                <h2 style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Панель Управления</span>
+                    <button id="lockBtn" onclick="toggleLock()" title="Блокировка ввода" style="background: #222; border: 1px solid #444; color: #fff; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-size: 14px; line-height: 1;"></button>
+                </h2>
+
+                <div class="stats-box" style="border-left-color: #00C875;">
+                    <div class="stat-line">
+                        <span>Объект наблюдения:</span>
+                        <input type="text" id="cfgAsset" class="input-text" style="width: 120px; text-align: right;" placeholder="СРЕДА-01" onchange="saveMeta()">
+                    </div>
+                    <input type="text" id="cfgNote" class="input-note" placeholder="Заметка о процессе / критерий замера..." onchange="saveMeta()">
+                </div>
+
+                <div class="stats-box" style="border-left-color: #00C875;">
+                                        <div class="interpretation" id="interpretText">Точка старта зафиксирована. Ожидание первого импульса.</div>
+
+                </div>
+
+                <div class="stats-box" style="border-left-color: #eab308;">
+                    <div class="stat-line" style="font-weight: bold; color: #eab308;">
+                                                <span>Текущее значение:</span>
+
+                        <input type="number" step="any" id="cfgInputVal" class="input-field input-price" value="82" onkeydown="if(event.key==='Enter') recordStep()">
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <button id="btnRecord" class="btn-action" onclick="recordStep()">+ ЗАФИКСИРОВАТЬ ШАГ</button>
+                        <button id="btnUndo" class="btn-undo" onclick="undoStep()" title="Удалить последний замер">? ОТКАТ</button>
+                    </div>
+                </div>
+
+                                                                               <div class="stats-box" style="border-left-color: #a855f7;">
+                    <div class="stat-line">Точка старта (нуля): <span id="valZero" class="input-field" style="display: inline-block; font-weight: bold;">82.00</span></div>
+                    <div class="stat-line">Фундаментальная кривая: <span id="valFund" class="input-field" style="display: inline-block; font-weight: bold; color: #00C875;">82.00</span></div>
+                    <div class="stat-line">Точка баланса (равновесия): <span id="valCent" class="input-field" style="display: inline-block; font-weight: bold; color: #38bdf8;">82.00</span></div>
+                </div>
+
+                <div class="stats-box" style="border-left-color: #ef4444;">
+                    <div class="stat-line" style="margin: 8px 0;">Кол-во дней: <span id="valSteps" class="value">0</span></div>
+                    <div class="stat-line" style="margin: 8px 0;">Отклонение от фундамент.: <span id="valDeltaF" class="value">0.00</span></div>
+                    <div class="stat-line" style="margin: 8px 0;">Активный сектор: <span id="valSector" class="value">ТОЧКА СТАРТА</span></div>
+                </div>
+
+
+    <div class="backup-bar">
+        <button class="btn-backup-left" onclick="exportEqBackup()">? СКАЧАТЬ БЭКАП</button>
+        <button class="btn-backup-right" onclick="document.getElementById('eqBackupFile').click()">? ЗАГРУЗИТЬ БЭКАП</button>
+        <input type="file" id="eqBackupFile" accept=".json" style="display:none;" onchange="importEqBackup(event)">
+    </div>
+    <script>
+        const gyroCanvas = document.getElementById('gyroCanvas');
+        const gCtx = gyroCanvas.getContext('2d');
+        const balCanvas = document.getElementById('balanceCanvas');
+        const bCtx = balCanvas.getContext('2d');
+        const smaCanvas = document.getElementById('smaCanvas');
+        const sCtx = smaCanvas.getContext('2d');
+
+        const radius = 110;
+        const cX = 130;
+        const cY = 130;
+
+        let pX = cX;
+        let pY = cY;
+
+        const vImpulse = { x: cX, y: cY - radius };
+        const vZero = { x: cX - radius * Math.sin(Math.PI / 3), y: cY + radius * Math.cos(Math.PI / 3) };
+        const vFund = { x: cX + radius * Math.sin(Math.PI / 3), y: cY + radius * Math.cos(Math.PI / 3) };
+
+                let series = new Array(1).fill(82);
+
+        let isLocked = false;
+
+        function fmt(num) {
+            if (Math.abs(num) >= 1000) return num.toFixed(1);
+            if (Math.abs(num) >= 1) return num.toFixed(2);
+            return num.toFixed(4);
+        }
+
+        function drawGyroscope(tiltAngle, centAngle) {
+            gCtx.clearRect(0, 0, gyroCanvas.width, gyroCanvas.height);
+
+            gCtx.beginPath();
+            gCtx.arc(cX, cY, radius, Math.PI * 0.5, Math.PI * 1.5);
+            gCtx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+            gCtx.fill();
+
+            gCtx.beginPath();
+            gCtx.arc(cX, cY, radius, -Math.PI * 0.5, Math.PI * 0.5);
+            gCtx.fillStyle = 'rgba(34, 197, 94, 0.08)';
+            gCtx.fill();
+
+            gCtx.beginPath();
+            gCtx.arc(cX, cY, radius, 0, 2 * Math.PI);
+            gCtx.strokeStyle = '#333';
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+
+            gCtx.beginPath();
+            gCtx.moveTo(cX, cY - radius);
+            gCtx.lineTo(cX, cY - radius + 12);
+            gCtx.strokeStyle = '#00C875';
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+
+                        gCtx.font = "bold 11px Courier New";
+            gCtx.fillStyle = '#ef4444';
+            gCtx.fillText('-', 8, cY - 14);
+            gCtx.fillText('НИЖЕ ФУНД.', 20, cY - 14);
+            gCtx.fillStyle = '#22c55e';
+            gCtx.fillText('ВЫШЕ ФУНД.', 172, cY - 14);
+            gCtx.fillText('+', 246, cY - 14);
+
+
+            gCtx.save();
+            gCtx.translate(cX, cY);
+            gCtx.rotate(centAngle);
+            gCtx.setLineDash([4, 4]);
+            gCtx.beginPath();
+            gCtx.moveTo(-radius + 25, 0);
+            gCtx.lineTo(radius - 25, 0);
+            gCtx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+
+            gCtx.lineWidth = 1.5;
+            gCtx.stroke();
+            gCtx.setLineDash([]);
+            gCtx.restore();
+
+            gCtx.save();
+            gCtx.translate(cX, cY);
+            gCtx.rotate(tiltAngle);
+
+            gCtx.beginPath();
+            gCtx.moveTo(-radius + 15, 0);
+            gCtx.lineTo(radius - 15, 0);
+            gCtx.strokeStyle = tiltAngle < -0.02 ? '#ef4444' : (tiltAngle > 0.02 ? '#22c55e' : '#00C875');
+            gCtx.lineWidth = 3;
+            gCtx.stroke();
+
+            gCtx.beginPath();
+            gCtx.moveTo(0, 0);
+            gCtx.lineTo(0, -radius + 25);
+            gCtx.strokeStyle = '#FFF';
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+
+            gCtx.beginPath();
+            gCtx.moveTo(0, -radius + 18);
+            gCtx.lineTo(-5, -radius + 28);
+            gCtx.lineTo(5, -radius + 28);
+            gCtx.closePath();
+            gCtx.fillStyle = '#FFF';
+            gCtx.fill();
+
+            gCtx.font = "bold 14px Courier New";
+            gCtx.fillStyle = '#eab308';
+            gCtx.fillText('P', -4, -radius + 14);
+
+            gCtx.beginPath();
+            gCtx.arc(0, 0, 5, 0, 2 * Math.PI);
+            gCtx.fillStyle = '#00C875';
+            gCtx.fill();
+
+            gCtx.restore();
+        }
+
+        function drawCentroid() {
+            bCtx.clearRect(0, 0, balCanvas.width, balCanvas.height);
+
+            bCtx.beginPath();
+            bCtx.moveTo(cX, cY);
+            bCtx.arc(cX, cY, radius, -Math.PI * 5 / 6, -Math.PI * 1 / 6);
+            bCtx.closePath();
+            bCtx.fillStyle = 'rgba(234, 179, 8, 0.09)';
+            bCtx.fill();
+
+            bCtx.beginPath();
+            bCtx.moveTo(cX, cY);
+            bCtx.arc(cX, cY, radius, -Math.PI * 1 / 6, Math.PI * 0.5);
+            bCtx.closePath();
+            bCtx.fillStyle = 'rgba(0, 200, 117, 0.09)';
+            bCtx.fill();
+
+            bCtx.beginPath();
+            bCtx.moveTo(cX, cY);
+            bCtx.arc(cX, cY, radius, Math.PI * 0.5, Math.PI * 7 / 6);
+            bCtx.closePath();
+            bCtx.fillStyle = 'rgba(239, 68, 68, 0.09)';
+            bCtx.fill();
+
+            bCtx.beginPath();
+            bCtx.arc(cX, cY, radius, 0, 2 * Math.PI);
+            bCtx.strokeStyle = '#333';
+            bCtx.lineWidth = 2;
+            bCtx.stroke();
+
+            bCtx.strokeStyle = '#222';
+            bCtx.lineWidth = 1;
+            const angles = [-Math.PI * 5 / 6, -Math.PI * 1 / 6, Math.PI * 0.5];
+            angles.forEach(a => {
+                bCtx.beginPath();
+                bCtx.moveTo(cX, cY);
+                bCtx.lineTo(cX + radius * Math.cos(a), cY + radius * Math.sin(a));
+                bCtx.stroke();
+            });
+
+            bCtx.lineWidth = 1.5;
+            bCtx.beginPath(); bCtx.moveTo(pX, pY); bCtx.lineTo(vImpulse.x, vImpulse.y); bCtx.strokeStyle = '#eab308'; bCtx.stroke();
+            bCtx.beginPath(); bCtx.moveTo(pX, pY); bCtx.lineTo(vZero.x, vZero.y); bCtx.strokeStyle = '#ef4444'; bCtx.stroke();
+            bCtx.beginPath(); bCtx.moveTo(pX, pY); bCtx.lineTo(vFund.x, vFund.y); bCtx.strokeStyle = '#00C875'; bCtx.stroke();
+
+            bCtx.font = "bold 10px Courier New";
+            bCtx.fillStyle = '#eab308'; bCtx.fillText('ИМПУЛЬС (P)', cX - 33, 14);
+            bCtx.fillStyle = '#ef4444'; bCtx.fillText('ТОЧКА СТАРТА', 8, balCanvas.height - 8);
+
+            bCtx.fillStyle = '#00C875'; bCtx.fillText('ФУНДАМЕНТ', balCanvas.width - 66, balCanvas.height - 8);
+
+            bCtx.beginPath();
+            bCtx.arc(pX, pY, 7, 0, 2 * Math.PI);
+            bCtx.fillStyle = '#FFF';
+            bCtx.shadowBlur = 10;
+            bCtx.shadowColor = '#00C875';
+            bCtx.fill();
+            bCtx.shadowBlur = 0;
+        }
+
+        function drawTrajectories(fundArr, centArr) {
+            if (!sCtx) return;
+            const w = smaCanvas.width;
+            const h = smaCanvas.height;
+            sCtx.clearRect(0, 0, w, h);
+
+            let plotP = series.slice();
+            let plotF = fundArr.slice();
+            let plotC = centArr.slice();
+
+            if (plotP.length === 1) {
+                plotP = [plotP[0], plotP[0]];
+                plotF = [plotF[0], plotF[0]];
+                plotC = [plotC[0], plotC[0]];
+            }
+
+            let allVals = plotP.concat(plotF, plotC);
+            let minVal = Math.min(...allVals);
+            let maxVal = Math.max(...allVals);
+            if (minVal === maxVal) { minVal -= 1; maxVal += 1; }
+
+            const pad = 16;
+            const getX = (idx) => pad + (idx / (plotP.length - 1)) * (w - pad * 2);
+            const getY = (v) => (h - pad) - ((v - minVal) / (maxVal - minVal)) * (h - pad * 2);
+
+            sCtx.strokeStyle = '#666';
+            sCtx.lineWidth = 1.3;
+            sCtx.beginPath();
+            plotP.forEach((v, idx) => {
+                let x = getX(idx), y = getY(v);
+                if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+            });
+            sCtx.stroke();
+
+                        // 2. Линия Точки баланса (C)
+            sCtx.strokeStyle = '#38bdf8';
+
+            sCtx.lineWidth = 1.5;
+            sCtx.setLineDash([3, 3]);
+            sCtx.beginPath();
+            plotC.forEach((v, idx) => {
+                let x = getX(idx), y = getY(v);
+                if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+            });
+            sCtx.stroke();
+            sCtx.setLineDash([]);
+
+            sCtx.strokeStyle = '#00C875';
+            sCtx.lineWidth = 2.5;
+            sCtx.beginPath();
+            plotF.forEach((v, idx) => {
+                let x = getX(idx), y = getY(v);
+                if (idx === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+            });
+            sCtx.stroke();
+
+            let lastX = getX(plotF.length - 1);
+            let lastY = getY(plotF[plotF.length - 1]);
+            sCtx.fillStyle = '#00C875';
+            sCtx.beginPath();
+            sCtx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+            sCtx.fill();
+
+            let lastPY = getY(plotP[plotP.length - 1]);
+            sCtx.fillStyle = '#eab308';
+            sCtx.beginPath();
+            sCtx.arc(lastX, lastPY, 3.5, 0, Math.PI * 2);
+            sCtx.fill();
+
+            sCtx.fillStyle = '#888';
+            sCtx.font = '10px Courier New';
+            sCtx.fillText('Шаг N=' + (series.length - 1) + ' | Масса: ' + series.length, 8, 12);
+        }
+        function recalculateAll() {
+            if (!series || series.length === 0) series = new Array(1).fill(82);
+
+            const p0 = series[0];
+            const pn = series[series.length - 1];
+            const nSteps = series.length - 1;
+
+            let fundArr = [];
+            let centArr = [];
+            let runningSum = 0;
+
+            for (let i = 0; i < series.length; i++) {
+                runningSum += series[i];
+                let f = runningSum / (i + 1);
+                let c = (f + series[i]) / 2;
+                fundArr.push(f);
+                centArr.push(c);
+            }
+
+            const fn = fundArr[fundArr.length - 1];
+            const cn = centArr[centArr.length - 1];
+
+            const deltaF = pn - fn;
+            const deltaFPct = fn !== 0 ? (deltaF / Math.abs(fn)) * 100 : 0;
+            const deltaC = pn - cn;
+
+            const minAll = Math.min(...series);
+            const maxAll = Math.max(...series);
+            let naturalSpan = maxAll - minAll;
+            if (naturalSpan <= 0) naturalSpan = Math.max(1, Math.abs(p0) * 0.05);
+
+            document.getElementById('valZero').innerText = fmt(p0);
+            document.getElementById('valFund').innerText = fmt(fn);
+            document.getElementById('valCent').innerText = fmt(cn);
+            document.getElementById('valSteps').innerText = nSteps;
+
+                        const elDeltaF = document.getElementById('valDeltaF');
+            elDeltaF.innerText = (deltaF >= 0 ? "+" : "") + fmt(deltaF);
+            elDeltaF.style.color = deltaF < 0 ? "#ef4444" : (deltaF > 0 ? "#22c55e" : "#FFF");
+
+
+            let normImpulse = (deltaF / (naturalSpan * 0.5));
+            let tiltAngle = Math.atan(normImpulse * 1.2);
+            tiltAngle = Math.max(-1.52, Math.min(1.52, tiltAngle));
+
+            let normCent = ((cn - fn) / (naturalSpan * 0.5));
+            let centAngle = Math.atan(normCent * 1.2);
+            centAngle = Math.max(-1.52, Math.min(1.52, centAngle));
+
+            let inertiaMass = 40 + Math.min(160, nSteps * 8);
+            let impulseTension = 40 + Math.min(220, (Math.abs(deltaF) / naturalSpan) * 260);
+            let zeroPull = Math.max(15, 100 - nSteps * 2 + (pn < p0 ? ((p0 - pn) / naturalSpan) * 120 : 0));
+
+            let totalMass = inertiaMass + impulseTension + zeroPull;
+            let targetX = (vFund.x * inertiaMass + vImpulse.x * impulseTension + vZero.x * zeroPull) / totalMass;
+            let targetY = (vFund.y * inertiaMass + vImpulse.y * impulseTension + vZero.y * zeroPull) / totalMass;
+
+            const dist = Math.hypot(targetX - cX, targetY - cY);
+            if (dist <= radius - 8) {
+                pX = targetX; pY = targetY;
+            } else {
+                const angle = Math.atan2(targetY - cY, targetX - cX);
+                pX = cX + (radius - 8) * Math.cos(angle);
+                pY = cY + (radius - 8) * Math.sin(angle);
+            }
+
+            let sectorName = "ЦЕНТР РАВНОВЕСИЯ";
+            let advice = "Система сбалансирована вокруг Фундамента. Натяжение минимально.";
+
+                        if (nSteps === 0) {
+                sectorName = "ТОЧКА СТАРТА";
+                advice = "Зафиксирована точка старта. Введите следующее значение для начала построения кривых.";
+
+            } else if (dist > 10) {
+                let deg = Math.atan2(pY - cY, pX - cX) * (180 / Math.PI);
+                if (deg >= -150 && deg < -30) {
+                    sectorName = "ЗОНА ИМПУЛЬСА (НАТЯЖЕНИЕ)";
+                    advice = deltaF >= 0
+                        ? "Сильный импульс вверх от Фундамента. Центроид подтянут вслед за значением."
+                        : "Резкий импульс вниз ниже Фундамента. Пружина натянута в отрицательную зону.";
+                } else if (deg >= -30 && deg < 90) {
+                    sectorName = "ЗОНА ИНЕРЦИИ (ФУНДАМЕНТ)";
+                    advice = "Масса истории доминирует. Фундаментальная кривая стабильно удерживает равновесие.";
+                                } else {
+                    sectorName = "ПРИТЯЖЕНИЕ ТОЧКИ СТАРТА";
+                    advice = "Система тяготеет к стартовой цене или проходит через зону первичной опоры.";
+                }
+
+            }
+
+            document.getElementById('valSector').innerText = sectorName;
+            document.getElementById('interpretText').innerText = advice;
+
+            try {
+                localStorage.setItem('nai_eq1_series', JSON.stringify(series));
+            } catch (e) {}
+
+            drawGyroscope(tiltAngle, centAngle);
+            drawCentroid();
+            drawTrajectories(fundArr, centArr);
+        }
+        function recordStep() {
+            if (isLocked) return;
+            const inp = document.getElementById('cfgInputVal');
+            const val = parseFloat(inp.value);
+            if (isNaN(val)) return;
+
+            if (series.length === 1 && series[0] === 82 && val !== 82 && !localStorage.getItem('nai_eq1_started')) {
+                series = new Array(1).fill(val);
+                localStorage.setItem('nai_eq1_started', '1');
+            } else {
+                series.push(val);
+                localStorage.setItem('nai_eq1_started', '1');
+            }
+            recalculateAll();
+        }
+
+        function undoStep() {
+            if (isLocked) return;
+            if (series.length > 1) {
+                series.pop();
+                document.getElementById('cfgInputVal').value = series[series.length - 1];
+                recalculateAll();
+            }
+        }
+
+        function saveMeta() {
+            try {
+                localStorage.setItem('nai_eq1_asset', document.getElementById('cfgAsset').value || '');
+                localStorage.setItem('nai_eq1_note', document.getElementById('cfgNote').value || '');
+            } catch (e) {}
+        }
+
+        function renderLockState() {
+            const btn = document.getElementById('lockBtn');
+            const controls = [
+                document.getElementById('cfgAsset'),
+                document.getElementById('cfgNote'),
+                document.getElementById('cfgInputVal'),
+                document.getElementById('btnRecord'),
+                document.getElementById('btnUndo')
+            ];
+
+            controls.forEach(el => {
+                if (el) {
+                    el.disabled = isLocked;
+                    el.style.opacity = isLocked ? '0.5' : '1';
+                    el.style.pointerEvents = isLocked ? 'none' : 'auto';
+                }
+            });
+
+                        document.querySelectorAll('.control-panel .stats-box').forEach(box => {
+                box.style.opacity = isLocked ? '0.45' : '1';
+                box.style.transition = 'opacity 0.25s ease';
+            });
+
+            const resetBtn = document.getElementById('btnReset');
+            if (resetBtn) {
+                resetBtn.style.opacity = isLocked ? '0.45' : '1';
+                resetBtn.style.pointerEvents = isLocked ? 'none' : 'auto';
+            }
+
+
+            if (btn) {
+                btn.style.borderColor = isLocked ? '#ef4444' : '#22c55e';
+                btn.style.color = isLocked ? '#ef4444' : '#22c55e';
+                btn.innerHTML = isLocked
+                    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.8"/></svg>';
+            }
+        }
+
+        function toggleLock() {
+            isLocked = !isLocked;
+            try {
+                localStorage.setItem('nai_eq1_locked', isLocked ? '1' : '0');
+            } catch (e) {}
+            renderLockState();
+        }
+
+        function confirmReset() {
+            if (isLocked) return;
+                        const rawStart = prompt("Задайте новую Точку старта:", document.getElementById('cfgInputVal').value || "82");
+
+            if (rawStart === null) return;
+            const newZero = parseFloat(rawStart);
+            if (isNaN(newZero)) return;
+
+            series = new Array(1).fill(newZero);
+            document.getElementById('cfgInputVal').value = newZero;
+            try {
+                localStorage.removeItem('nai_eq1_started');
+                localStorage.setItem('nai_eq1_series', JSON.stringify(series));
+            } catch (e) {}
+            recalculateAll();
+        }
+
+        function initApp() {
+            try {
+                let sSeries = localStorage.getItem('nai_eq1_series');
+                let sAsset = localStorage.getItem('nai_eq1_asset');
+                let sNote = localStorage.getItem('nai_eq1_note');
+                let sLock = localStorage.getItem('nai_eq1_locked');
+
+                if (sSeries) {
+                    let parsed = JSON.parse(sSeries);
+                    if (Array.isArray(parsed) && parsed.length > 0) series = parsed;
+                }
+                document.getElementById('cfgInputVal').value = series[series.length - 1];
+                if (sAsset !== null) document.getElementById('cfgAsset').value = sAsset;
+                if (sNote !== null) document.getElementById('cfgNote').value = sNote;
+                if (sLock === '1') isLocked = true;
+            } catch (e) {}
+
+            renderLockState();
+            recalculateAll();
+        }
+
+        document.querySelectorAll('input').forEach(el => {
+            el.addEventListener('focus', () => {
+                if (window.innerWidth <= 600) {
+                    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+                }
+            });
+        });
+
+        function exportEqBackup() {
+            const keys = ['nai_eq1_asset', 'nai_eq1_note', 'nai_eq1_series', 'nai_eq1_started', 'nai_eq1_locked'];
+            let data = { module: 'NAI_EQUILIBRIUM_V1', exportedAt: new Date().toISOString(), storage: {} };
+            keys.forEach(k => {
+                let v = localStorage.getItem(k);
+                if (v !== null) data.storage[k] = v;
+            });
+            let blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = url;
+            a.download = 'nai-equilibrium-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importEqBackup(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let parsed = JSON.parse(e.target.result);
+                    if (!parsed || parsed.module !== 'NAI_EQUILIBRIUM_V1' || !parsed.storage) {
+                        alert('Ошибка: выбран неверный файл резервной копии Модуля Равновесия.');
+                        return;
+                    }
+                    Object.keys(parsed.storage).forEach(k => {
+                        localStorage.setItem(k, parsed.storage[k]);
+                    });
+                    alert('Резервная копия Модуля Равновесия успешно восстановлена!');
+                    initApp();
+                } catch (err) {
+                    alert('Ошибка чтения файла резервной копии.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
