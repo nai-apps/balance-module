@@ -545,22 +545,20 @@
             renderLockState();
         }
 
-        function confirmReset() {
+                function confirmReset() {
             if (isLocked) return;
-                        const rawStart = prompt("Задайте новую Точку старта:", document.getElementById('cfgInputVal').value || "82");
+            if (!confirm("Сбросить всю историю замеров?")) return;
 
-            if (rawStart === null) return;
-            const newZero = parseFloat(rawStart);
-            if (isNaN(newZero)) return;
-
-            series = new Array(1).fill(newZero);
-            document.getElementById('cfgInputVal').value = newZero;
+            series = new Array(1).fill(0);
+            document.getElementById('cfgInputVal').value = '';
             try {
                 localStorage.removeItem('nai_eq1_started');
                 localStorage.setItem('nai_eq1_series', JSON.stringify(series));
             } catch (e) {}
             recalculateAll();
+            document.getElementById('cfgInputVal').focus();
         }
+
 
         function initApp() {
             try {
