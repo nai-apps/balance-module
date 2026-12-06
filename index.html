@@ -111,12 +111,12 @@
         </div>
     </div>
 
-    <div class="backup-bar">
-
-        <button class="btn-backup-left" onclick="exportEqBackup()">? СКАЧАТЬ БЭКАП</button>
-        <button class="btn-backup-right" onclick="document.getElementById('eqBackupFile').click()">? ЗАГРУЗИТЬ БЭКАП</button>
+        <div class="backup-bar">
+        <button class="btn-backup-left" onclick="exportEqBackup()" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>СКАЧАТЬ БЭКАП</button>
+        <button class="btn-backup-right" onclick="document.getElementById('eqBackupFile').click()" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>ЗАГРУЗИТЬ БЭКАП</button>
         <input type="file" id="eqBackupFile" accept=".json" style="display:none;" onchange="importEqBackup(event)">
     </div>
+
     <script>
         const gyroCanvas = document.getElementById('gyroCanvas');
         const gCtx = gyroCanvas.getContext('2d');
