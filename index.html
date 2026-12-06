@@ -467,18 +467,17 @@
             drawCentroid();
             drawTrajectories(fundArr, centArr);
         }
-        function recordStep() {
+                function recordStep() {
             if (isLocked) return;
             const inp = document.getElementById('cfgInputVal');
             const val = parseFloat(inp.value);
             if (isNaN(val)) return;
 
-            if (series.length === 1 && series[0] === 82 && val !== 82 && !localStorage.getItem('nai_eq1_started')) {
+            if (!localStorage.getItem('nai_eq1_started')) {
                 series = new Array(1).fill(val);
                 localStorage.setItem('nai_eq1_started', '1');
             } else {
                 series.push(val);
-                localStorage.setItem('nai_eq1_started', '1');
             }
             recalculateAll();
         }
