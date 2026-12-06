@@ -100,7 +100,7 @@
                     <div class="stat-line">Точка баланса (равновесия): <span id="valCent" class="input-field" style="display: inline-block; font-weight: bold; color: #38bdf8;">82.00</span></div>
                 </div>
 
-                                <div class="stats-box" style="border-left-color: #ef4444;">
+                                                <div class="stats-box" style="border-left-color: #ef4444;">
                     <div class="stat-line" style="margin: 8px 0;">Кол-во дней: <span id="valSteps" class="value">0</span></div>
                     <div class="stat-line" style="margin: 8px 0;">Отклонение от фундамент.: <span id="valDeltaF" class="value">0.00</span></div>
                     <div class="stat-line" style="margin: 8px 0;">Активный сектор: <span id="valSector" class="value">ТОЧКА СТАРТА</span></div>
@@ -109,12 +109,9 @@
 
             <div id="btnReset" class="btn-reset" onclick="confirmReset()">СБРОС / НОВАЯ ТОЧКА СТАРТА</div>
         </div>
-    </div>
 
+    <div class="backup-bar">
 
-
-
-        <div class="backup-bar">
         <button class="btn-backup-left" onclick="exportEqBackup()" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>СКАЧАТЬ БЭКАП</button>
         <button class="btn-backup-right" onclick="document.getElementById('eqBackupFile').click()" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>ЗАГРУЗИТЬ БЭКАП</button>
         <input type="file" id="eqBackupFile" accept=".json" style="display:none;" onchange="importEqBackup(event)">
